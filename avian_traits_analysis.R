@@ -1,4 +1,5 @@
 ###### This code accompany the manuscript titled "Trait selection and use in avian functional diversity research"
+###### Biological Reviews
 ###### code by Facundo Palacio and Marta Jarzyna
 library(tidyr)
 library(dplyr)
@@ -13,11 +14,13 @@ library(iNEXT)
 set.seed(357)
 
 ###### Load data
-dat <- read.csv("./data/avian_traits_database.csv")
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
+
 
 
 ###### Rarefaction curves (Fig. 1)
-
 #dat$trait_study <- iconv(dat$trait_study, from = "", to = "UTF-8") # proper encoding
 dat$trait_study <- paste(dat$studyID, dat$trait_synonym, sep = "_")
 
@@ -119,10 +122,15 @@ D_est
 
 ###### Temporal distribution of studies (Fig. 2D)
 
-dat <- read.csv("./data/avian_traits_database.csv")
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
+unique(dat$continent)
+
 length(unique(dat$studyID))
 dat_study <- dat %>%
   distinct(studyID, year, country, continent)
+unique(dat_study$continent)
 
 # there are studies that encompass many continents
 # to account for this, we assign weights to each continent for such studies
@@ -143,8 +151,8 @@ unique(dat_weighted$continent)
 dat_weighted$continent[dat_weighted$continent == "All"] <- "Global"
 
 dat_weighted$continent <- factor(dat_weighted$continent,
-                                 levels = c("Africa", "Asia", "Europe", "Central America",
-                                            "North America", "South America", "Oceania",
+                                 levels = c("Africa", "Asia", "Australia","Europe",
+                                            "Central America","North America", "South America",
                                             "Island systems", "Global"))
 p <- ggplot(dat_weighted,
             aes(x = factor(year), y = weight, fill = continent)) +
@@ -213,7 +221,9 @@ p
 
 ###### Spatial distribution of studies, maps (Figs. 2A,B)
 
-dat <- read.csv("./data/avian_traits_database.csv")
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
 
 # there are studies that encompass many countries
 # to account for this, we assign weights to each country for such studies
@@ -288,7 +298,9 @@ ggsave(plot=p, filename = "studiespercountry_map.jpeg", path = "./output",
 
 
 # plot localities for local-level studies
-dat <- read.csv("./data/avian_traits_database.csv")
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
 dat_study <- dat %>%
   distinct(studyID, longitude, latitude)
 
@@ -332,7 +344,9 @@ ggsave(plot=p, filename = "studies-localities_map.jpeg", path = "./output",
 ###### Spatial extent of studies (Fig. 3A)
 
 library(scales)
-dat <- read.csv("./data/avian_traits_database.csv")
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
 
 dat_study <- dat %>%
   distinct(studyID, spatial_extent)
@@ -391,7 +405,9 @@ p
 
 ###### Temporal extent of studies (Fig. 3B)
 
-dat <- read.csv("./data/avian_traits_database.csv")
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
 
 dat_study
 dat_study <- dat %>%
@@ -449,11 +465,24 @@ p
 ggsave(plot=p, filename = "studiespertemporalextent.jpeg", path = "./output",
        width = 6, height = 6,  units = "in", dpi = 600)
 
-
+p <- ggplot(temp2_summary, aes(x = 2, y = percentage, fill = temporal_scale_category2)) +
+  geom_col(width = 1) +
+  coord_polar(theta = "y") +
+  xlim(0.5, 2.5) +
+  scale_fill_viridis_d(option = "D") +
+  labs(fill = "Temporal extent") +
+  theme_void(base_size = 18) +
+  theme(legend.text = element_text(size = 18),
+        legend.title = element_text(size = 18),
+        legend.margin = margin(8, 8, 8, 8),
+        legend.background = element_rect(color = "black", fill = "white", linewidth = 0.5))
+p
 
 ###### Correlations between spatial and temporal extent of studies (Fig. 3C)
 
-dat <- read.csv("./data/avian_traits_database.csv")
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
 dat_study <- dat %>%
   distinct(studyID, spatial_extent, temporal_scale_category)
 
@@ -598,7 +627,9 @@ dev.off()
 
 ###### Research topic (Fig. 3D)
 
-dat <- read.csv("./data/avian_traits_database.csv")
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
 dat_study <- dat %>%
   distinct(studyID, year, country, continent, topic_covered)
 
@@ -682,7 +713,9 @@ ggsave(plot=p, filename = "studies-per-topic.jpeg", path = "./output",
 
 ###### Taxonomic grouping (Fig. S3)
 
-dat <- read.csv("./data/avian_traits_database.csv")
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
 dat_study <- dat %>%
   distinct(studyID, group)
 
@@ -731,7 +764,9 @@ dat_study <- dat_study %>%
                             "scavengers" = "Function",
                             "breeding forest birds" = "Habitat affinity, Phenology",
                             "forest-dependent birds" = "Habitat affinity",
+                            "understory Passeriformes" = "Habitat affinity, Phylogeny",
                             "forest Passeriformes" = "Habitat affinity, Phylogeny",
+                            "riverine-dependent birds" = "Habitat affinity",
                             "nonbreeding birds" = "Phenology",
                             "understory birds" = "Function",
                             "traded species" = "Conservation status",
@@ -802,7 +837,9 @@ ggsave(plot=p, filename = "taxonomicgroups_categories.jpeg", path = "./output",
 
 ###### Species numbers (Fig. S2)
 
-dat <- read.csv("./data/avian_traits_database.csv")
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
 dat_study <- dat %>%
   distinct(studyID, year, country, continent, nspecies)
 
@@ -837,7 +874,9 @@ ggsave(plot=p, filename = "nspecies_logscale.jpeg", path = "./output",
 
 ###### Analysis focused on traits (Fig. 4A-F, Fig. S4)
 
-dat <- read.csv("./data/avian_traits_database.csv")
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
 
 ### number of traits used per study (Fig. 4A)
 study_trait_counts <- dat %>%
@@ -848,10 +887,12 @@ trait_summary <- study_trait_counts %>%
   count(n_traits)
 median(study_trait_counts$n_traits)
 mean(study_trait_counts$n_traits)
-
+quantile(study_trait_counts$n_traits)
 
 # binned
-dat <- read.csv("./data/avian_traits_database.csv")
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
 study_trait_counts <- dat %>%
   group_by(studyID) %>%
   summarise(n_traits = n_distinct(trait_synonym), .groups = "drop")
@@ -896,7 +937,9 @@ ggsave(plot=p, filename = "number-traits-per-study_bins.jpeg", path = "./output"
 
 
 ### the relationship between no of traits and no of species (Fig. S4)
-dat <- read.csv("./data/avian_traits_database.csv")
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
 dat_study <- dat %>%
   distinct(studyID, nspecies, trait)
 
@@ -910,7 +953,7 @@ dat_study <- dat_study %>%
 dat_study <- dat_study %>%
   filter(!is.na(nspecies), !is.na(ntraits))
 
-cor(dat_study$nspecies, dat_study$ntraits)#r = -0.031
+cor(dat_study$nspecies, dat_study$ntraits)#r = -0.033
 
 # plot
 p <- ggplot(dat_study, aes(x = nspecies, y = ntraits)) +
@@ -934,8 +977,25 @@ ggsave(plot=p, filename = "nspecies-ntraits.jpeg", path = "./output",
        width = 8, height = 6,  units = "in", dpi = 600)
 
 
+##trait type stats
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
+dat_study <- dat %>%
+  distinct(studyID, trait_synonym, variable_type)
+
+variable_summary <- dat_study %>%
+  distinct(studyID, variable_type) %>%
+  count(variable_type, name = "n_studies") %>%
+  mutate(percentage = round(100 * n_studies / 509, 1)) %>%
+  arrange(desc(n_studies))
+
+
+
 ### trait source (Fig. 4B)
-dat <- read.csv("./data/avian_traits_database.csv")
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
 dat_study <- dat %>%
   distinct(studyID, trait_source)
 
@@ -1016,9 +1076,74 @@ ggsave(plot=p, filename = "perc-studies-traits-source.jpeg", path = "./output",
        width = 8, height = 6,  units = "in", dpi = 600)
 
 
+### Fig. S5A - trait source over time
+trait_source2 <- trait_source_summary2$trait_source2
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
+dat_study <- dat %>%
+  distinct(studyID, year, trait_source)
 
-### trait source - spatial extent chord diagram (Fig. S5A)
-dat <- read.csv("./data/avian_traits_database.csv")
+dim(dat_study)
+study_count <- length(unique(dat_study$studyID))
+
+# in some cases, more than one trait source is listed per study; let's make separate rows for those cases
+dat_study_expanded <- dat_study %>%
+  separate_rows(trait_source, sep = ",\\s*") %>%
+  mutate(trait_source = trimws(trait_source))
+dim(dat_study_expanded)
+
+studies_no <- length(unique(dat_study_expanded$studyID))
+
+dat_study_expanded <- dat_study_expanded %>%
+  mutate(trait_source = if_else(trait_source == "", "Unknown", trait_source)) %>%
+  mutate(trait_source = if_else(is.na(trait_source), "Unknown", trait_source))
+
+dat_study_expanded <- dat_study_expanded %>%
+  mutate(trait_source = recode(trait_source,
+                                "database"       = "Database",
+                                "field measurements"      = "Field measurements",
+                                "field observations" = "Field observations",
+                                "literature"       = "Literature",
+                                "museum measurements"    = "Museum measurements",
+                                "website" = "Website",
+                                "habitat" = "Habitat"))
+
+dat_study_expanded <- dat_study_expanded |>
+  mutate(trait_source = if_else(trait_source %in% trait_source2,
+                                as.character(trait_source),
+                                "Other"))
+
+p <- ggplot(dat_study_expanded, aes(x = factor(year), fill = trait_source)) +
+  geom_bar() +
+  scale_fill_viridis_d(option = "D") +
+  #scale_x_discrete(breaks = levels(factor(dat_weighted$year))[c(TRUE, FALSE)]) +
+  scale_x_discrete(breaks = c(2003, 2008, 2010, 2012, 2014, 2016, 2018, 2020, 2022, 2024)) +
+  labs(x = "Year", y = "Number of studies",
+       fill = "Trait source") +
+  theme_minimal(base_size = 18) +
+  theme(panel.grid.minor = element_blank(),
+        panel.grid.major = element_line(color = "grey85", linewidth = 0.5),
+        panel.border = element_rect(color = "black", fill = NA, linewidth = 0.8),
+        panel.background = element_rect(fill = "white", color = NA),
+        axis.text.x = element_text(angle = 0, hjust = 0.5),
+        legend.position = "inside",
+        legend.position.inside = c(0.25, 0.62),
+        legend.background = element_rect(color = "black", fill = "white", linewidth = 0.5))
+p
+
+
+ggsave(plot=p, filename = "traitsourceperyear.jpeg", path = "./output",
+       width = 9, height = 6,  units = "in", dpi = 600)
+
+
+
+
+### trait source - spatial extent chord diagram (Fig. S6A)
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
+
 dat_study <- dat %>%
   distinct(studyID, trait_source, spatial_extent)
 
@@ -1089,7 +1214,7 @@ grid_colors2 <- setNames(
 )
 
 # plot with labels
-png("./output/spatial_traitsource_chord.png", width = 1400, height = 1400, res = 300)
+png("./output/spatial_traitsource_chord_labels.png", width = 1400, height = 1400, res = 300)
 circos.clear()
 circos.par(gap.after = c(rep(3, length(spatial_cats2) - 1),     15,
                          rep(3, length(trait_source_cats) - 1), 15))
@@ -1138,9 +1263,9 @@ chordDiagram(
 dev.off()
 
 
-### trait source - temporal extent chord diagram (Fig. S5B)
+### trait source - temporal extent chord diagram (Fig. S6B)
 dat_study <- dat %>%
-  distinct(studyID, spatial_extent, temporal_scale_category)
+  distinct(studyID, trait_source, temporal_scale_category)
 
 # for temporal scale if there are <3% of studies, they become 'other'
 dat_study <- dat_study %>%
@@ -1219,7 +1344,7 @@ grid_colors2 <- setNames(
 )
 
 # plot with labels
-png("./output/temporal_traitsource_chord.png", width = 1400, height = 1400, res = 300)
+png("./output/temporal_traitsource_chord_labels.png", width = 1400, height = 1400, res = 300)
 circos.clear()
 circos.par(gap.after = c(rep(3, length(temporal_cats2) - 1),     15,
                          rep(3, length(trait_source_cats) - 1), 15))
@@ -1269,7 +1394,9 @@ dev.off()
 
 
 ### which traits are used (Fig. 4C,D)
-dat <- read.csv("./data/avian_traits_database.csv")
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
 
 # percent studies using a given trait
 trait_summary <- dat %>%
@@ -1340,6 +1467,62 @@ ggsave(plot=p, filename = "perc-studies-traits-level1.jpeg", path = "./output",
        width = 8, height = 6,  units = "in", dpi = 600)
 
 
+### Fig. S5B - trait level 1 over time
+trait_level1 <- trait1_summary$trait_level1
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
+
+dat1 <- dat %>%
+  mutate(trait_level1 = if_else(trait_level1 == "", "unknown", trait_level1)) %>%
+  mutate(trait_level1 = if_else(is.na(trait_level1), "unknown", trait_level1))
+
+dat1 <- dat1 %>%
+  distinct(studyID, year, trait_level1)
+
+dat1 <- dat1 %>%
+  mutate(trait_level1 = recode(trait_level1,
+                               "anatomy"       = "Anatomy",
+                               "physiology"      = "Physiology",
+                               "unknown" = "Unknown",
+                               "behavior_general"       = "Behavior",
+                               "activity"    = "Activity",
+                               "dispersal" = "Dispersal",
+                               "habitat" = "Habitat",
+                               "life_history" = "Life history",
+                               "trophic" = "Trophic",
+                               "morphology" = "Morphology"))
+
+dat1 <- dat1 |>
+  mutate(trait_level1 = if_else(trait_level1 %in% trait_level1,
+                                as.character(trait_level1),
+                                "Other"))
+
+p <- ggplot(dat1, aes(x = factor(year), fill = trait_level1)) +
+  geom_bar() +
+  scale_fill_viridis_d(option = "D") +
+  #scale_x_discrete(breaks = levels(factor(dat_weighted$year))[c(TRUE, FALSE)]) +
+  scale_x_discrete(breaks = c(2003, 2008, 2010, 2012, 2014, 2016, 2018, 2020, 2022, 2024)) +
+  labs(x = "Year", y = "Number of studies",
+       fill = "Trait category: Level 1") +
+  theme_minimal(base_size = 18) +
+  theme(panel.grid.minor = element_blank(),
+        panel.grid.major = element_line(color = "grey85", linewidth = 0.5),
+        panel.border = element_rect(color = "black", fill = NA, linewidth = 0.8),
+        panel.background = element_rect(fill = "white", color = NA),
+        axis.text.x = element_text(angle = 0, hjust = 0.5),
+        legend.position = "inside",
+        legend.position.inside = c(0.25, 0.62),
+        legend.background = element_rect(color = "black", fill = "white", linewidth = 0.5))
+p
+
+
+ggsave(plot=p, filename = "traitlevel1peryear.jpeg", path = "./output",
+       width = 9, height = 6,  units = "in", dpi = 600)
+
+
+
+
 # trait_level 2
 dat1 <- dat %>%
   mutate(trait_level2 = if_else(trait_level2 == "", "unknown", trait_level2)) %>%
@@ -1408,7 +1591,9 @@ ggsave(plot=p, filename = "perc-studies-traits-level2.jpeg", path = "./output",
 ### Understand associations between traits within each level (i.e., which traits are often studies together) (Fig. 4E,F)
 library(purrr)
 
-dat <- read.csv("./data/avian_traits_database.csv")
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
 
 # basic chord diagram
 # start with trait_level2
@@ -1507,7 +1692,9 @@ cat("Observed Cramér's V:", round(obs_v, 4), "\n")
 trait_colors <- setNames(viridis(nrow(mat)), rownames(mat))
 trait_colors <- setNames(viridis(nrow(mat), option = "turbo"), rownames(mat))
 
-png("./output/trait_level2_chord.png", width = 7000, height = 7000, res = 600)
+circos.clear()
+
+png("./output/trait_level2_chord_labels.png", width = 7000, height = 7000, res = 600)
 chordDiagram(mat,
              grid.col = trait_colors,
              transparency = 0.4,
@@ -1534,7 +1721,9 @@ dev.off()
 
 
 # do the same for trait_level1
-dat <- read.csv("./data/avian_traits_database.csv")
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
 
 dat1 <- dat %>%
   mutate(trait_level1 = if_else(trait_level1 == "", "unknown", trait_level1)) %>%
@@ -1602,7 +1791,9 @@ cat("Observed Cramér's V:", round(obs_v, 4), "\n")
 # plot
 trait_colors <- setNames(viridis(nrow(mat), option = "turbo"), rownames(mat))
 
-png("./output/trait_level1_chord.png", width = 7000, height = 7000, res = 600)
+circos.clear()
+
+png("./output/trait_level1_chord_labels.png", width = 7000, height = 7000, res = 600)
 chordDiagram(mat,
              grid.col = trait_colors,
              transparency = 0.4,
@@ -1631,8 +1822,10 @@ dev.off()
 
 
 
-###### Methodlogical transparency (Fig. 5A-D))
-dat <- read.csv("./data/avian_traits_database.csv")
+###### Methodological transparency (Fig. 5A-D))
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
 
 # intra-specific trait variation (Fig. 5A)
 dat_itv <- dat %>%
@@ -1737,6 +1930,8 @@ dat_tcompl <- dat_tcompl |>
     is.na(trait_completeness) | trait_completeness == "" ~ "No information"
   ))
 
+#note that a handful of studies reports completeness for some traits but not otehrs;
+#it is thus possible for the study to appear in tabulation twice.
 dat_tcompl_count <- dat_tcompl %>%
   count(trait_completeness) %>%
   mutate(percentage = n / sum(n) * 100)
@@ -1784,6 +1979,8 @@ dat_timp <- dat_timp |>
     is.na(trait_imputation) | trait_imputation == "" ~ "No information"
   ))
 
+#note that a handful of studies reports imputation for some traits but not others;
+#it is thus possible for the study to appear in tabulation twice.
 dat_timp_count <- dat_timp %>%
   count(trait_imputation) %>%
   mutate(percentage = n / sum(n) * 100)
@@ -1823,7 +2020,9 @@ ggsave(plot=p, filename = "number-studies-timp.jpeg", path = "./output",
 
 
 ###### Methodological transparency  - continued
-dat <- read.csv("./data/avian_traits_database.csv")
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
 
 ### the proportion of studies that provide any functional rationale for trait selection
 # (i.e., the average proportion of traits per study for which the ecological significance is explicitly described; functional_significance field)
@@ -1878,7 +2077,9 @@ dat_sub
 
 
 ###### Methodological decisions: fucntional diversity metrics (Fig. 6)
-dat <- read.csv("./data/avian_traits_database.csv")
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
 dat <- dat %>%
   mutate(main_metric_group = if_else(main_metric_group == "", "Unknown", main_metric_group)) %>%
   mutate(main_metric_group = if_else(is.na(main_metric_group), "Unknown", main_metric_group))
@@ -1933,7 +2134,7 @@ ggsave(plot=p, filename = "main_metric.jpeg", path = "./output",
 
 ### functional metrics within the main metric category (Fig. 6B)
 # subset to one main metric group, e.g., "Functional Diversity"
-# we will only look at f diversity ,rarity, composition, turnover, and nestedness
+# we will only look at f diversity, composition, rarity, turnover, and nestedness
 cat <- unique(dat$main_metric_group)
 
 ### go with i=1, functional diversity
@@ -1997,6 +2198,7 @@ ggsave(plot=p, filename = paste0("div_metrics_fd.jpeg"), path = "./output",
        width = 8, height = 6,  units = "in", dpi = 600)
 
 ### go with i=2, functional rarity
+cat
 i=2
 dat_fd <- dat %>%
   filter(main_metric_group == cat[[i]]) %>%
@@ -2029,7 +2231,7 @@ dat_fd_summary2 <- dat_fd_summary2 %>%
 # plot proportions as a bar chart
 p <- ggplot(dat_fd_summary2, aes(x = reorder(functional_metric, -percentage), y = percentage,
                                  fill = reorder(functional_metric, -percentage))) +
-  geom_col(fill="orangered3", color = "black") +
+  geom_col(fill="darkorange1", color = "black") +
   geom_text(aes(label = paste0(n_studies, " (", round(percentage, 1), "%)")),
             hjust = -0.1, size = 4.5) +
   scale_y_continuous(limits = c(0, 80),
@@ -2054,6 +2256,7 @@ ggsave(plot=p, filename = paste0("div_metrics_frar.jpeg"), path = "./output",
 
 
 ### go with i=3, functional composition
+cat
 i=3
 dat_fd <- dat %>%
   filter(main_metric_group == cat[[i]]) %>%
@@ -2087,7 +2290,7 @@ dat_fd_summary2 <- dat_fd_summary2 %>%
 
 p <- ggplot(dat_fd_summary2, aes(x = reorder(functional_metric, -percentage), y = percentage,
                                  fill = reorder(functional_metric, -percentage))) +
-  geom_col(fill="darkorange1", color = "black") +
+  geom_col(fill="orangered3", color = "black") +
   geom_text(aes(label = paste0(n_studies, " (", round(percentage, 1), "%)")),
             hjust = -0.1, size = 4.5) +
   scale_y_continuous(limits = c(0, 125),
@@ -2112,6 +2315,7 @@ ggsave(plot=p, filename = paste0("div_metrics_fcomp.jpeg"), path = "./output",
 
 
 ### go with i=5, functional turnover
+cat
 i=5
 dat_fd <- dat %>%
   filter(main_metric_group == cat[[i]]) %>%
@@ -2137,7 +2341,7 @@ dat_fd_summary2 <- dat_fd_summary %>%
 
 p <- ggplot(dat_fd_summary2, aes(x = reorder(functional_metric, -percentage), y = percentage,
                                  fill = reorder(functional_metric, -percentage))) +
-  geom_col(fill="green1", color = "black") +
+  geom_col(fill="olivedrab2", color = "black") +
   geom_text(aes(label = paste0(n_studies, " (", round(percentage, 1), "%)")),
             hjust = -0.1, size = 4.5) +
   scale_y_continuous(limits = c(0, 115),
@@ -2214,9 +2418,48 @@ p
 ggsave(plot=p, filename = paste0("div_metrics_fnest.jpeg"), path = "./output",
        width = 8, height = 6,  units = "in", dpi = 600)
 
+#lump treeNODF, topoNODF, and S.Fraction into one metrics of traitNODF
+dat_fd_summary3 <- dat_fd_summary2 %>%
+  mutate(functional_metric = recode(functional_metric,
+                                    "S.Fraction"       = "traitNODF",
+                                    "topoNODF" = "traitNODF",
+                                    "treeNODF" = "traitNODF"))
+
+dat_fd_summary3 <- dat_fd_summary3 %>%
+  summarise(n_studies = sum(n_studies),
+            percentage = sum(percentage),
+            .by = functional_metric)
+
+p <- ggplot(dat_fd_summary3, aes(x = reorder(functional_metric, -percentage), y = percentage,
+                                 fill = reorder(functional_metric, -percentage))) +
+  geom_col(fill="turquoise3", color = "black") +
+  geom_text(aes(label = paste0(n_studies, " (", round(percentage, 1), "%)")),
+            hjust = -0.1, size = 4.5) +
+  scale_y_continuous(limits = c(0, 110),
+                     breaks = c(0, 25, 50, 75, 100),
+                     expand = c(0, 0),
+                     labels = scales::label_percent(scale = 1)) +
+  #scale_fill_viridis_d(option="turbo", direction = -1) +  # change option to "viridis", "magma", "plasma" etc.
+  labs(y = "Percentage of studies (%)", x = "Functional nestedness metric",
+       title = element_blank()) +
+  coord_flip() +
+  theme_minimal(base_size = 18) +
+  theme(panel.grid.minor = element_blank(),
+        panel.grid.major = element_line(color = "grey85", linewidth = 0.5),
+        panel.border = element_rect(color = "black", fill = NA, linewidth = 0.8),
+        panel.background = element_rect(fill = "white", color = NA),
+        axis.text.x = element_text(angle = 0, hjust = 0.5),
+        legend.position = "none")  # legend not needed since x axis labels the bars
+p
+
+ggsave(plot=p, filename = paste0("div_metrics_fnest2.jpeg"), path = "./output",
+       width = 8, height = 6,  units = "in", dpi = 600)
+
 
 ### trait space estimation (Fig. 6C)
-dat <- read.csv("./data/avian_traits_database.csv")
+dat <- read.csv("./data/Database bird funct traits.csv")
+dat <- dat %>%
+  mutate(across(where(is.character), ~ gsub('"', "", .x, fixed = TRUE)))
 
 unique(dat$trait_space_estimation)
 dat <- dat %>%
